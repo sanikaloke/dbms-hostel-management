@@ -1,0 +1,2992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PG Manager - Hostel Management System</title>
+    
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3730a3;
+            --secondary: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+            --hover-bg: #f1f5f9;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --card-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            --hover-bg: #334155;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.3s, color 0.3s;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Login Page Styles */
+        .login-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 440px;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .login-card {
+            background: var(--bg-secondary);
+            border-radius: 32px;
+            padding: 48px 40px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .logo i {
+            font-size: 48px;
+            color: var(--primary);
+            filter: drop-shadow(0 10px 15px rgba(67, 97, 238, 0.3));
+        }
+
+        .logo h1 {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .login-header p {
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .input-group label i {
+            margin-right: 8px;
+            color: var(--primary);
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 16px 20px;
+            padding-left: 48px;
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        .input-wrapper i:not(.toggle-password) {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 18px;
+        }
+
+        .input-wrapper input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.15);
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .login-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+        .checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .checkbox input {
+            accent-color: var(--primary);
+            width: 16px;
+            height: 16px;
+        }
+
+        .forgot-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(67, 97, 238, 0.4);
+        }
+
+        .demo-credentials {
+            margin-top: 24px;
+            padding: 16px;
+            background: var(--hover-bg);
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .demo-credentials p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .demo-credentials small {
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        /* Dashboard Layout */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 300px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+        }
+
+        .sidebar.collapsed {
+            width: 90px;
+        }
+
+        .sidebar.collapsed .logo span,
+        .sidebar.collapsed .menu-item span,
+        .sidebar.collapsed .user-info,
+        .sidebar.collapsed .logout-btn span {
+            display: none;
+        }
+
+        .sidebar.collapsed .menu-item i {
+            font-size: 22px;
+            margin: 0 auto;
+        }
+
+        .sidebar.collapsed .user-avatar i {
+            font-size: 36px;
+        }
+
+        .sidebar-header {
+            padding: 30px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sidebar-header .logo {
+            justify-content: flex-start;
+            margin: 0;
+        }
+
+        .sidebar-header .logo i {
+            font-size: 32px;
+        }
+
+        .sidebar-header .logo span {
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-toggle {
+            background: var(--hover-bg);
+            border: none;
+            color: var(--text-secondary);
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .sidebar-toggle:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .sidebar-menu {
+            flex: 1;
+            padding: 30px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 14px 18px;
+            border-radius: 16px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: var(--primary);
+            transform: scaleY(0);
+            transition: transform 0.3s;
+        }
+
+        .menu-item:hover::before,
+        .menu-item.active::before {
+            transform: scaleY(1);
+        }
+
+        .menu-item i {
+            font-size: 20px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .menu-item:hover {
+            background: var(--hover-bg);
+            color: var(--text-primary);
+        }
+
+        .menu-item.active {
+            background: linear-gradient(135deg, rgba(67, 97, 238, 0.1), rgba(6, 182, 212, 0.1));
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .sidebar-footer {
+            padding: 24px;
+            border-top: 1px solid var(--border);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .user-avatar i {
+            font-size: 48px;
+            color: var(--primary);
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 16px;
+        }
+
+        .user-role {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--hover-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .logout-btn:hover {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 300px;
+            transition: margin-left 0.3s;
+            min-height: 100vh;
+            background: var(--bg-primary);
+        }
+
+        .sidebar.collapsed + .main-content {
+            margin-left: 90px;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: var(--bg-secondary);
+            padding: 20px 35px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            background: rgba(var(--bg-secondary-rgb), 0.8);
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .theme-btn, .notification-btn {
+            background: var(--hover-bg);
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            color: var(--text-secondary);
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-btn:hover, .notification-btn:hover {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .notifications {
+            position: relative;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 7px;
+            border-radius: 30px;
+            min-width: 22px;
+            text-align: center;
+            animation: pulse 2s infinite;
+        }
+
+        .notifications-panel {
+            position: absolute;
+            top: 60px;
+            right: 0;
+            width: 380px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            box-shadow: var(--card-shadow);
+            display: none;
+            z-index: 1000;
+            overflow: hidden;
+        }
+
+        .notifications-panel.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        .panel-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-header h3 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .mark-all-read {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .notifications-list {
+            max-height: 350px;
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            padding: 18px;
+            display: flex;
+            gap: 15px;
+            border-bottom: 1px solid var(--border);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .notification-item:hover {
+            background: var(--hover-bg);
+        }
+
+        .notification-item.unread {
+            background: rgba(67, 97, 238, 0.05);
+        }
+
+        .notification-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .notification-icon.success { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+        .notification-icon.warning { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
+        .notification-icon.info { background: rgba(59, 130, 246, 0.15); color: var(--info); }
+        .notification-icon.danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-content p {
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .notification-time {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Content Area */
+        .content-area {
+            padding: 35px;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            border-radius: 24px;
+            padding: 28px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.3s;
+            border: 1px solid var(--border);
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 35px -10px rgba(67, 97, 238, 0.3);
+            border-color: var(--primary);
+        }
+
+        .stat-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+        }
+
+        .stat-icon.students { background: linear-gradient(135deg, #4361ee20, #06b6d420); color: var(--primary); }
+        .stat-icon.rooms { background: linear-gradient(135deg, #10b98120, #05966920); color: var(--success); }
+        .stat-icon.fees { background: linear-gradient(135deg, #f59e0b20, #d9770620); color: var(--warning); }
+        .stat-icon.complaints { background: linear-gradient(135deg, #ef444420, #dc262620); color: var(--danger); }
+
+        .stat-details {
+            flex: 1;
+        }
+
+        .stat-label {
+            font-size: 15px;
+            color: var(--text-muted);
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--text-primary);
+            display: block;
+            margin-bottom: 5px;
+            line-height: 1;
+        }
+
+        .stat-change {
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .stat-change.positive { color: var(--success); }
+        .stat-change.negative { color: var(--danger); }
+
+        /* Charts */
+        .charts-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .chart-card {
+            background: var(--bg-secondary);
+            border-radius: 24px;
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .card-header h3 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .chart-container {
+            height: 300px;
+            position: relative;
+        }
+
+        /* Recent Activities */
+        .recent-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+        }
+
+        .recent-card {
+            background: var(--bg-secondary);
+            border-radius: 24px;
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border);
+        }
+
+        .recent-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .recent-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            border-radius: 16px;
+            transition: all 0.3s;
+            background: var(--hover-bg);
+        }
+
+        .recent-item:hover {
+            background: var(--border);
+            transform: translateX(5px);
+        }
+
+        .recent-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .recent-info {
+            flex: 1;
+        }
+
+        .recent-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .recent-detail {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .recent-time {
+            font-size: 12px;
+            color: var(--text-muted);
+            background: var(--bg-secondary);
+            padding: 4px 10px;
+            border-radius: 30px;
+        }
+
+        /* Table Styles */
+        .table-container {
+            background: var(--bg-secondary);
+            border-radius: 24px;
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border);
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th {
+            text-align: left;
+            padding: 18px;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-bottom: 2px solid var(--border);
+            font-size: 14px;
+        }
+
+        .data-table td {
+            padding: 18px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .data-table tbody tr {
+            transition: all 0.3s;
+        }
+
+        .data-table tbody tr:hover {
+            background: var(--hover-bg);
+        }
+
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-badge.active { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+        .status-badge.inactive { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+        .status-badge.paid { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+        .status-badge.pending { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
+        .status-badge.overdue { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+        .status-badge.available { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+        .status-badge.occupied { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
+        .status-badge.maintenance { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: none;
+            background: var(--hover-bg);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .btn-icon:hover {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .btn-icon.delete:hover {
+            background: var(--danger);
+        }
+
+        /* Search Bar */
+        .search-filter-bar {
+            display: flex;
+            gap: 20px;
+            margin: 25px 0;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 300px;
+            position: relative;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 16px 20px 16px 52px;
+            border: 2px solid var(--border);
+            border-radius: 18px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.15);
+        }
+
+        .filter-options {
+            display: flex;
+            gap: 12px;
+        }
+
+        .filter-options select {
+            padding: 16px 20px;
+            border: 2px solid var(--border);
+            border-radius: 18px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 150px;
+        }
+
+        .filter-options select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn-filter {
+            padding: 16px 28px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 18px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+
+        .btn-filter:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(67, 97, 238, 0.3);
+        }
+
+        /* Buttons */
+        .btn-primary {
+            padding: 16px 32px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 18px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            font-size: 15px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(67, 97, 238, 0.4);
+        }
+
+        .btn-secondary {
+            padding: 16px 32px;
+            background: var(--hover-bg);
+            border: 2px solid var(--border);
+            border-radius: 18px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 15px;
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+            color: var(--text-primary);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            border-radius: 32px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            animation: slideUp 0.4s ease;
+        }
+
+        .modal-header {
+            padding: 28px 30px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            background: var(--hover-bg);
+            border: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            color: var(--text-secondary);
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            background: var(--danger);
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        .modal form {
+            padding: 30px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.15);
+        }
+
+        .modal-footer {
+            padding: 30px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            z-index: 3000;
+        }
+
+        .toast {
+            background: var(--bg-secondary);
+            border-left: 4px solid;
+            border-radius: 16px;
+            padding: 20px 25px;
+            margin-bottom: 15px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            min-width: 350px;
+            animation: slideInRight 0.3s ease;
+            border: 1px solid var(--border);
+        }
+
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--danger); }
+        .toast.warning { border-left-color: var(--warning); }
+        .toast.info { border-left-color: var(--info); }
+
+        .toast-icon {
+            font-size: 24px;
+        }
+
+        .toast.success .toast-icon { color: var(--success); }
+        .toast.error .toast-icon { color: var(--danger); }
+        .toast.warning .toast-icon { color: var(--warning); }
+        .toast.info .toast-icon { color: var(--info); }
+
+        .toast-content {
+            flex: 1;
+        }
+
+        .toast-title {
+            font-weight: 700;
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+
+        .toast-message {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 16px;
+            padding: 5px;
+            transition: color 0.3s;
+        }
+
+        .toast-close:hover {
+            color: var(--danger);
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0 !important;
+            }
+            
+            .mobile-menu-btn {
+                display: block !important;
+                background: var(--hover-bg);
+                border: none;
+                width: 45px;
+                height: 45px;
+                border-radius: 12px;
+                color: var(--text-secondary);
+                font-size: 20px;
+                cursor: pointer;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .charts-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .recent-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .filter-options {
+                flex-wrap: wrap;
+            }
+            
+            .toast {
+                min-width: auto;
+                width: calc(100vw - 60px);
+            }
+        }
+
+        /* Page Content */
+        .page-content {
+            display: none;
+        }
+
+        .page-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .content-header h2 {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-page">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="login-header">
+                    <div class="logo">
+                        <i class="fas fa-building"></i>
+                        <h1>PG Manager</h1>
+                    </div>
+                    <p>Welcome back! Please login to continue</p>
+                </div>
+
+                <form id="loginForm">
+                    <div class="input-group">
+                        <label><i class="fas fa-user"></i> Username</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="username" placeholder="Enter username" value="admin" required>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label><i class="fas fa-lock"></i> Password</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="password" placeholder="Enter password" value="admin123" required>
+                            <button type="button" class="toggle-password" onclick="togglePassword()">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="login-options">
+                        <label class="checkbox">
+                            <input type="checkbox" checked> Remember me
+                        </label>
+                        <a href="#" class="forgot-link">Forgot Password?</a>
+                    </div>
+
+                    <button type="submit" class="login-btn">
+                        <span>Login</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+
+                    <div class="demo-credentials">
+                        <p>Demo Credentials:</p>
+                        <small>Username: admin | Password: admin123</small>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboardPage" style="display: none;">
+        <div class="app-container">
+            <!-- Sidebar -->
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-header">
+                    <div class="logo">
+                        <i class="fas fa-building"></i>
+                        <span>PG Manager</span>
+                    </div>
+                    <button class="sidebar-toggle" onclick="toggleSidebar()">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                </div>
+
+                <div class="sidebar-menu">
+                    <div class="menu-item active" onclick="switchPage('dashboard')">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </div>
+                    <div class="menu-item" onclick="switchPage('students')">
+                        <i class="fas fa-users"></i>
+                        <span>Students</span>
+                    </div>
+                    <div class="menu-item" onclick="switchPage('rooms')">
+                        <i class="fas fa-door-open"></i>
+                        <span>Rooms</span>
+                    </div>
+                    <div class="menu-item" onclick="switchPage('fees')">
+                        <i class="fas fa-rupee-sign"></i>
+                        <span>Fees</span>
+                    </div>
+                    <div class="menu-item" onclick="switchPage('complaints')">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>Complaints</span>
+                    </div>
+                </div>
+
+                <div class="sidebar-footer">
+                    <div class="user-profile">
+                        <div class="user-avatar">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <div class="user-info">
+                            <span class="user-name" id="userName">Admin User</span>
+                            <span class="user-role">Administrator</span>
+                        </div>
+                    </div>
+                    <button class="logout-btn" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Top Bar -->
+                <div class="top-bar">
+                    <div class="top-bar-left" style="display: flex; align-items: center; gap: 15px;">
+                        <button class="mobile-menu-btn" style="display: none;" onclick="toggleSidebar()">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                        <h1 class="page-title" id="pageTitle">Dashboard</h1>
+                    </div>
+
+                    <div class="top-bar-right">
+                        <button class="theme-btn" onclick="toggleTheme()">
+                            <i class="fas fa-moon"></i>
+                        </button>
+                        <div class="notifications">
+                            <button class="notification-btn" onclick="toggleNotifications()">
+                                <i class="fas fa-bell"></i>
+                                <span class="notification-badge">3</span>
+                            </button>
+                            
+                            <div class="notifications-panel" id="notificationsPanel">
+                                <div class="panel-header">
+                                    <h3>Notifications</h3>
+                                    <button class="mark-all-read" onclick="markAllRead()">Mark all as read</button>
+                                </div>
+                                <div class="notifications-list" id="notificationsList"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Content -->
+                <div class="content-area">
+                    <!-- Dashboard Page -->
+                    <div id="dashboardPageContent" class="page-content active">
+                        <!-- Stats Cards -->
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-icon students">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div class="stat-details">
+                                    <span class="stat-label">Total Students</span>
+                                    <span class="stat-value" id="totalStudents">0</span>
+                                    <span class="stat-change positive" id="studentChange">+12 this month</span>
+                                </div>
+                            </div>
+
+                            <div class="stat-card">
+                                <div class="stat-icon rooms">
+                                    <i class="fas fa-door-open"></i>
+                                </div>
+                                <div class="stat-details">
+                                    <span class="stat-label">Total Rooms</span>
+                                    <span class="stat-value" id="totalRooms">0</span>
+                                    <span class="stat-change" id="roomsChange">38 Occupied</span>
+                                </div>
+                            </div>
+
+                            <div class="stat-card">
+                                <div class="stat-icon fees">
+                                    <i class="fas fa-rupee-sign"></i>
+                                </div>
+                                <div class="stat-details">
+                                    <span class="stat-label">Pending Fees</span>
+                                    <span class="stat-value" id="pendingFees">₹0</span>
+                                    <span class="stat-change negative" id="feesChange">12 students</span>
+                                </div>
+                            </div>
+
+                            <div class="stat-card">
+                                <div class="stat-icon complaints">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                                <div class="stat-details">
+                                    <span class="stat-label">Active Complaints</span>
+                                    <span class="stat-value" id="activeComplaints">0</span>
+                                    <span class="stat-change" id="complaintsChange">3 urgent</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Charts -->
+                        <div class="charts-row">
+                            <div class="chart-card">
+                                <div class="card-header">
+                                    <h3>Monthly Fee Collection</h3>
+                                    <select class="chart-filter" id="monthFilter" onchange="updateFeeChart()">
+                                        <option value="6">Last 6 months</option>
+                                        <option value="12">Last 12 months</option>
+                                    </select>
+                                </div>
+                                <div class="chart-container">
+                                    <canvas id="feeChart"></canvas>
+                                </div>
+                            </div>
+
+                            <div class="chart-card">
+                                <div class="card-header">
+                                    <h3>Room Occupancy</h3>
+                                    <span class="occupancy-rate" id="occupancyRate">0% Occupied</span>
+                                </div>
+                                <div class="chart-container">
+                                    <canvas id="occupancyChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Activities -->
+                        <div class="recent-grid">
+                            <div class="recent-card">
+                                <div class="card-header">
+                                    <h3>Recent Students</h3>
+                                    <a href="#" class="view-all" onclick="switchPage('students'); return false;">View All</a>
+                                </div>
+                                <div class="recent-list" id="recentStudents"></div>
+                            </div>
+
+                            <div class="recent-card">
+                                <div class="card-header">
+                                    <h3>Recent Complaints</h3>
+                                    <a href="#" class="view-all" onclick="switchPage('complaints'); return false;">View All</a>
+                                </div>
+                                <div class="recent-list" id="recentComplaints"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Students Page -->
+                    <div id="studentsPageContent" class="page-content">
+                        <div class="content-header">
+                            <h2>Student Management</h2>
+                            <button class="btn-primary" onclick="openStudentModal()">
+                                <i class="fas fa-plus"></i>
+                                Add New Student
+                            </button>
+                        </div>
+
+                        <!-- Search and Filter -->
+                        <div class="search-filter-bar">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="searchStudent" placeholder="Search students by name, email, phone..." onkeyup="filterStudents()">
+                            </div>
+                            
+                            <div class="filter-options">
+                                <select id="roomFilter" onchange="filterStudents()">
+                                    <option value="">All Rooms</option>
+                                </select>
+                                <select id="studentStatusFilter" onchange="filterStudents()">
+                                    <option value="">All Status</option>
+                                    <option value="active">Active</option>
+                                    <option value="inactive">Inactive</option>
+                                </select>
+                                <button class="btn-filter" onclick="filterStudents()">
+                                    <i class="fas fa-filter"></i>
+                                    Filter
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Students Table -->
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Contact</th>
+                                        <th>Room</th>
+                                        <th>Joining Date</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentsTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Rooms Page -->
+                    <div id="roomsPageContent" class="page-content">
+                        <div class="content-header">
+                            <h2>Room Management</h2>
+                            <button class="btn-primary" onclick="openRoomModal()">
+                                <i class="fas fa-plus"></i>
+                                Add New Room
+                            </button>
+                        </div>
+
+                        <div class="search-filter-bar">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="searchRoom" placeholder="Search rooms..." onkeyup="filterRooms()">
+                            </div>
+                            
+                            <div class="filter-options">
+                                <select id="roomTypeFilter" onchange="filterRooms()">
+                                    <option value="">All Types</option>
+                                    <option value="single">Single</option>
+                                    <option value="double">Double</option>
+                                    <option value="triple">Triple</option>
+                                    <option value="dormitory">Dormitory</option>
+                                </select>
+                                <select id="roomStatusFilter" onchange="filterRooms()">
+                                    <option value="">All Status</option>
+                                    <option value="available">Available</option>
+                                    <option value="occupied">Occupied</option>
+                                    <option value="maintenance">Maintenance</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Room No.</th>
+                                        <th>Type</th>
+                                        <th>Capacity</th>
+                                        <th>Occupancy</th>
+                                        <th>Monthly Rent</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="roomsTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Fees Page -->
+                    <div id="feesPageContent" class="page-content">
+                        <div class="content-header">
+                            <h2>Fee Management</h2>
+                            <button class="btn-primary" onclick="openFeeModal()">
+                                <i class="fas fa-plus"></i>
+                                Record Fee Payment
+                            </button>
+                        </div>
+
+                        <div class="search-filter-bar">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="searchFee" placeholder="Search by student name or room..." onkeyup="filterFees()">
+                            </div>
+                            
+                            <div class="filter-options">
+                                <select id="feeStatusFilter" onchange="filterFees()">
+                                    <option value="">All Status</option>
+                                    <option value="paid">Paid</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="overdue">Overdue</option>
+                                </select>
+                                <select id="monthFilter" onchange="filterFees()">
+                                    <option value="">All Months</option>
+                                    <option value="2024-01">January 2024</option>
+                                    <option value="2024-02">February 2024</option>
+                                    <option value="2024-03">March 2024</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Room</th>
+                                        <th>Month</th>
+                                        <th>Amount</th>
+                                        <th>Due Date</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="feesTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Complaints Page -->
+                    <div id="complaintsPageContent" class="page-content">
+                        <div class="content-header">
+                            <h2>Complaint Management</h2>
+                            <button class="btn-primary" onclick="openComplaintModal()">
+                                <i class="fas fa-plus"></i>
+                                Register Complaint
+                            </button>
+                        </div>
+
+                        <div class="search-filter-bar">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="searchComplaint" placeholder="Search complaints..." onkeyup="filterComplaints()">
+                            </div>
+                            
+                            <div class="filter-options">
+                                <select id="complaintCategoryFilter" onchange="filterComplaints()">
+                                    <option value="">All Categories</option>
+                                    <option value="maintenance">Maintenance</option>
+                                    <option value="cleaning">Cleaning</option>
+                                    <option value="security">Security</option>
+                                    <option value="noise">Noise</option>
+                                    <option value="other">Other</option>
+                                </select>
+                                <select id="complaintStatusFilter" onchange="filterComplaints()">
+                                    <option value="">All Status</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="in_progress">In Progress</option>
+                                    <option value="resolved">Resolved</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Title</th>
+                                        <th>Category</th>
+                                        <th>Priority</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="complaintsTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Student Modal -->
+    <div class="modal" id="studentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="studentModalTitle">Add New Student</h3>
+                <button class="modal-close" onclick="closeModal('student')"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="studentForm" onsubmit="saveStudent(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>First Name *</label>
+                        <input type="text" id="firstName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name *</label>
+                        <input type="text" id="lastName" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Email *</label>
+                        <input type="email" id="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone *</label>
+                        <input type="tel" id="phone" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Date of Birth</label>
+                        <input type="date" id="dob">
+                    </div>
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <select id="gender">
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Occupation</label>
+                        <input type="text" id="occupation">
+                    </div>
+                    <div class="form-group">
+                        <label>Room Number</label>
+                        <select id="studentRoomId" onchange="updateRoomAvailability()">
+                            <option value="">Select Room</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Joining Date *</label>
+                        <input type="date" id="joiningDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Emergency Contact</label>
+                        <input type="tel" id="emergencyPhone">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Address</label>
+                    <textarea id="address" rows="2"></textarea>
+                </div>
+
+                <input type="hidden" id="studentId">
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('student')">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Room Modal -->
+    <div class="modal" id="roomModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="roomModalTitle">Add New Room</h3>
+                <button class="modal-close" onclick="closeModal('room')"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="roomForm" onsubmit="saveRoom(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Room Number *</label>
+                        <input type="text" id="roomNumber" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Room Type *</label>
+                        <select id="roomType" required onchange="updateCapacity()">
+                            <option value="single">Single</option>
+                            <option value="double">Double</option>
+                            <option value="triple">Triple</option>
+                            <option value="dormitory">Dormitory</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Capacity *</label>
+                        <input type="number" id="capacity" required readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Monthly Rent (₹) *</label>
+                        <input type="number" id="monthlyRent" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Floor</label>
+                        <input type="number" id="floor">
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="roomStatus">
+                            <option value="available">Available</option>
+                            <option value="occupied">Occupied</option>
+                            <option value="maintenance">Maintenance</option>
+                        </select>
+                    </div>
+                </div>
+
+                <input type="hidden" id="roomId">
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('room')">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Room</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Fee Modal -->
+    <div class="modal" id="feeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Record Fee Payment</h3>
+                <button class="modal-close" onclick="closeModal('fee')"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="feeForm" onsubmit="saveFee(event)">
+                <div class="form-group">
+                    <label>Select Student *</label>
+                    <select id="feeStudentId" required onchange="updateStudentRoom()">
+                        <option value="">Select Student</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Month *</label>
+                        <select id="feeMonth" required>
+                            <option value="2024-01">January 2024</option>
+                            <option value="2024-02">February 2024</option>
+                            <option value="2024-03">March 2024</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Amount (₹) *</label>
+                        <input type="number" id="feeAmount" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Due Date *</label>
+                        <input type="date" id="dueDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Payment Date</label>
+                        <input type="date" id="paymentDate">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Payment Method</label>
+                        <select id="paymentMethod">
+                            <option value="">Select Method</option>
+                            <option value="cash">Cash</option>
+                            <option value="card">Card</option>
+                            <option value="online">Online</option>
+                            <option value="cheque">Cheque</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Status *</label>
+                        <select id="feeStatus" required>
+                            <option value="paid">Paid</option>
+                            <option value="pending">Pending</option>
+                            <option value="overdue">Overdue</option>
+                        </select>
+                    </div>
+                </div>
+
+                <input type="hidden" id="feeId">
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('fee')">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Fee Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Complaint Modal -->
+    <div class="modal" id="complaintModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Register Complaint</h3>
+                <button class="modal-close" onclick="closeModal('complaint')"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="complaintForm" onsubmit="saveComplaint(event)">
+                <div class="form-group">
+                    <label>Student *</label>
+                    <select id="complaintStudentId" required>
+                        <option value="">Select Student</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Title *</label>
+                    <input type="text" id="complaintTitle" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Description *</label>
+                    <textarea id="complaintDescription" rows="3" required></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Category *</label>
+                        <select id="complaintCategory" required>
+                            <option value="maintenance">Maintenance</option>
+                            <option value="cleaning">Cleaning</option>
+                            <option value="security">Security</option>
+                            <option value="noise">Noise</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Priority *</label>
+                        <select id="complaintPriority" required>
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                            <option value="urgent">Urgent</option>
+                        </select>
+                    </div>
+                </div>
+
+                <input type="hidden" id="complaintId">
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('complaint')">Cancel</button>
+                    <button type="submit" class="btn-primary">Register Complaint</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // ==================== GLOBAL VARIABLES ====================
+        let currentUser = null;
+        let feeChart, occupancyChart;
+        
+        // Sample Data (will be stored in localStorage)
+        let students = [];
+        let rooms = [];
+        let fees = [];
+        let complaints = [];
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize sample data
+            initializeData();
+            
+            // Check if user is logged in
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showDashboard();
+                loadAllData();
+            }
+            
+            // Set today's date for date inputs
+            const today = new Date().toISOString().split('T')[0];
+            if (document.getElementById('joiningDate')) {
+                document.getElementById('joiningDate').value = today;
+            }
+            if (document.getElementById('dueDate')) {
+                document.getElementById('dueDate').value = today;
+            }
+            
+            // Load theme preference
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+                document.querySelector('.theme-btn i').className = 'fas fa-sun';
+            }
+        });
+
+        function initializeData() {
+            // Load from localStorage or use sample data
+            students = JSON.parse(localStorage.getItem('students')) || [
+                { id: 1, firstName: 'John', lastName: 'Doe', email: 'john@email.com', phone: '9876543210', roomId: 1, joiningDate: '2024-01-15', status: 'active' },
+                { id: 2, firstName: 'Jane', lastName: 'Smith', email: 'jane@email.com', phone: '9876543211', roomId: 2, joiningDate: '2024-01-20', status: 'active' },
+                { id: 3, firstName: 'Mike', lastName: 'Johnson', email: 'mike@email.com', phone: '9876543212', roomId: 3, joiningDate: '2024-02-01', status: 'active' }
+            ];
+
+            rooms = JSON.parse(localStorage.getItem('rooms')) || [
+                { id: 1, roomNumber: '101', type: 'single', capacity: 1, monthlyRent: 8000, status: 'occupied', floor: 1 },
+                { id: 2, roomNumber: '102', type: 'double', capacity: 2, monthlyRent: 12000, status: 'occupied', floor: 1 },
+                { id: 3, roomNumber: '103', type: 'double', capacity: 2, monthlyRent: 12000, status: 'available', floor: 1 },
+                { id: 4, roomNumber: '201', type: 'triple', capacity: 3, monthlyRent: 18000, status: 'available', floor: 2 },
+                { id: 5, roomNumber: '202', type: 'triple', capacity: 3, monthlyRent: 18000, status: 'maintenance', floor: 2 }
+            ];
+
+            fees = JSON.parse(localStorage.getItem('fees')) || [
+                { id: 1, studentId: 1, roomId: 1, amount: 8000, dueDate: '2024-02-05', month: '2024-02', status: 'paid', paymentDate: '2024-02-03' },
+                { id: 2, studentId: 1, roomId: 1, amount: 8000, dueDate: '2024-03-05', month: '2024-03', status: 'pending' },
+                { id: 3, studentId: 2, roomId: 2, amount: 6000, dueDate: '2024-02-05', month: '2024-02', status: 'paid', paymentDate: '2024-02-04' }
+            ];
+
+            complaints = JSON.parse(localStorage.getItem('complaints')) || [
+                { id: 1, studentId: 1, title: 'AC not working', description: 'AC is not cooling properly', category: 'maintenance', priority: 'high', status: 'pending', date: '2024-03-01' },
+                { id: 2, studentId: 2, title: 'Noise complaint', description: 'Loud music from neighboring room', category: 'noise', priority: 'medium', status: 'in_progress', date: '2024-03-02' }
+            ];
+
+            // Save to localStorage
+            saveAllData();
+        }
+
+        function saveAllData() {
+            localStorage.setItem('students', JSON.stringify(students));
+            localStorage.setItem('rooms', JSON.stringify(rooms));
+            localStorage.setItem('fees', JSON.stringify(fees));
+            localStorage.setItem('complaints', JSON.stringify(complaints));
+        }
+
+        // ==================== AUTHENTICATION ====================
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            // Demo authentication
+            if (username === 'admin' && password === 'admin123') {
+                currentUser = { username: 'admin', name: 'Admin User', role: 'Administrator' };
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                showToast('Success', 'Login successful!', 'success');
+                setTimeout(() => {
+                    showDashboard();
+                    loadAllData();
+                }, 1000);
+            } else {
+                showToast('Error', 'Invalid credentials!', 'error');
+            }
+        });
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            currentUser = null;
+            document.getElementById('dashboardPage').style.display = 'none';
+            document.getElementById('loginPage').style.display = 'flex';
+            showToast('Success', 'Logged out successfully!', 'success');
+        }
+
+        function showDashboard() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('dashboardPage').style.display = 'block';
+            document.getElementById('userName').textContent = currentUser?.name || 'Admin User';
+        }
+
+        // ==================== THEME TOGGLE ====================
+        function toggleTheme() {
+            const currentTheme = document.body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            
+            const icon = document.querySelector('.theme-btn i');
+            icon.className = newTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        }
+
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const icon = document.querySelector('.toggle-password i');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                passwordInput.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        }
+
+        // ==================== SIDEBAR ====================
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('collapsed');
+        }
+
+        function switchPage(page) {
+            // Update active menu
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+            
+            // Update page title
+            document.getElementById('pageTitle').textContent = page.charAt(0).toUpperCase() + page.slice(1);
+            
+            // Show selected page
+            document.querySelectorAll('.page-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(page + 'PageContent').classList.add('active');
+            
+            // Load page data
+            if (page === 'students') loadStudents();
+            if (page === 'rooms') loadRooms();
+            if (page === 'fees') loadFees();
+            if (page === 'complaints') loadComplaints();
+        }
+
+        // ==================== NOTIFICATIONS ====================
+        function toggleNotifications() {
+            document.getElementById('notificationsPanel').classList.toggle('show');
+            loadNotifications();
+        }
+
+        function loadNotifications() {
+            const notifications = [
+                { type: 'success', icon: 'user-plus', title: 'New Student', message: 'John Doe registered', time: '5 min ago' },
+                { type: 'warning', icon: 'exclamation-circle', title: 'Fee Pending', message: '3 students pending fees', time: '1 hour ago' },
+                { type: 'info', icon: 'tools', title: 'Complaint Resolved', message: 'AC complaint resolved', time: '2 hours ago' }
+            ];
+            
+            const list = document.getElementById('notificationsList');
+            list.innerHTML = notifications.map(n => `
+                <div class="notification-item unread">
+                    <div class="notification-icon ${n.type}">
+                        <i class="fas fa-${n.icon}"></i>
+                    </div>
+                    <div class="notification-content">
+                        <p>${n.message}</p>
+                        <span class="notification-time">${n.time}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function markAllRead() {
+            document.querySelectorAll('.notification-item').forEach(item => {
+                item.classList.remove('unread');
+            });
+            document.querySelector('.notification-badge').style.display = 'none';
+        }
+
+        // ==================== TOAST MESSAGES ====================
+        function showToast(title, message, type = 'info') {
+            const toastContainer = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            let icon = 'info-circle';
+            if (type === 'success') icon = 'check-circle';
+            if (type === 'error') icon = 'times-circle';
+            if (type === 'warning') icon = 'exclamation-triangle';
+            
+            toast.innerHTML = `
+                <div class="toast-icon">
+                    <i class="fas fa-${icon}"></i>
+                </div>
+                <div class="toast-content">
+                    <div class="toast-title">${title}</div>
+                    <div class="toast-message">${message}</div>
+                </div>
+                <button class="toast-close" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            toastContainer.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // ==================== DASHBOARD ====================
+        function loadAllData() {
+            updateStats();
+            updateCharts();
+            loadRecentStudents();
+            loadRecentComplaints();
+        }
+
+        function updateStats() {
+            document.getElementById('totalStudents').textContent = students.length;
+            document.getElementById('totalRooms').textContent = rooms.length;
+            
+            const occupiedRooms = rooms.filter(r => r.status === 'occupied').length;
+            document.getElementById('roomsChange').textContent = `${occupiedRooms} Occupied`;
+            
+            const pendingFeesAmount = fees.filter(f => f.status === 'pending').reduce((sum, f) => sum + f.amount, 0);
+            document.getElementById('pendingFees').textContent = '₹' + pendingFeesAmount.toLocaleString();
+            
+            const pendingFeesCount = fees.filter(f => f.status === 'pending').length;
+            document.getElementById('feesChange').textContent = `${pendingFeesCount} students`;
+            
+            const activeComplaints = complaints.filter(c => c.status !== 'resolved').length;
+            document.getElementById('activeComplaints').textContent = activeComplaints;
+            
+            const urgentComplaints = complaints.filter(c => c.priority === 'urgent' && c.status !== 'resolved').length;
+            document.getElementById('complaintsChange').textContent = `${urgentComplaints} urgent`;
+        }
+
+        function updateCharts() {
+            // Fee Chart
+            const ctx1 = document.getElementById('feeChart').getContext('2d');
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+            const collections = [65000, 72000, 68000, 71000, 75000, 82000];
+            
+            if (feeChart) feeChart.destroy();
+            
+            feeChart = new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'Fee Collection (₹)',
+                        data: collections,
+                        borderColor: '#4361ee',
+                        backgroundColor: 'rgba(67, 97, 238, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // Occupancy Chart
+            const ctx2 = document.getElementById('occupancyChart').getContext('2d');
+            const occupied = rooms.filter(r => r.status === 'occupied').length;
+            const available = rooms.filter(r => r.status === 'available').length;
+            
+            document.getElementById('occupancyRate').textContent = 
+                Math.round((occupied / rooms.length) * 100) + '% Occupied';
+            
+            if (occupancyChart) occupancyChart.destroy();
+            
+            occupancyChart = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Occupied', 'Available', 'Maintenance'],
+                    datasets: [{
+                        data: [
+                            occupied,
+                            available,
+                            rooms.filter(r => r.status === 'maintenance').length
+                        ],
+                        backgroundColor: ['#4361ee', '#10b981', '#f59e0b'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+        }
+
+        function loadRecentStudents() {
+            const recent = students.slice(-5).reverse();
+            const container = document.getElementById('recentStudents');
+            
+            container.innerHTML = recent.map(s => {
+                const room = rooms.find(r => r.id === s.roomId);
+                return `
+                    <div class="recent-item">
+                        <div class="recent-avatar">${s.firstName[0]}${s.lastName[0]}</div>
+                        <div class="recent-info">
+                            <div class="recent-name">${s.firstName} ${s.lastName}</div>
+                            <div class="recent-detail">Room ${room?.roomNumber || 'Not Allotted'} • Joined ${s.joiningDate}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function loadRecentComplaints() {
+            const recent = complaints.slice(-5).reverse();
+            const container = document.getElementById('recentComplaints');
+            
+            container.innerHTML = recent.map(c => {
+                const student = students.find(s => s.id === c.studentId);
+                return `
+                    <div class="recent-item">
+                        <div class="recent-avatar" style="background: ${getPriorityColor(c.priority)}">
+                            <i class="fas fa-exclamation"></i>
+                        </div>
+                        <div class="recent-info">
+                            <div class="recent-name">${c.title}</div>
+                            <div class="recent-detail">${student?.firstName} • ${c.status}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getPriorityColor(priority) {
+            switch(priority) {
+                case 'urgent': return '#ef4444';
+                case 'high': return '#f59e0b';
+                case 'medium': return '#3b82f6';
+                default: return '#10b981';
+            }
+        }
+
+        // ==================== STUDENT MANAGEMENT ====================
+        function loadStudents() {
+            const tbody = document.getElementById('studentsTableBody');
+            const roomFilter = document.getElementById('roomFilter');
+            
+            // Populate room filter
+            const roomOptions = rooms.map(r => `<option value="${r.id}">Room ${r.roomNumber}</option>`).join('');
+            roomFilter.innerHTML = '<option value="">All Rooms</option>' + roomOptions;
+            
+            tbody.innerHTML = students.map(s => {
+                const room = rooms.find(r => r.id === s.roomId);
+                return `
+                    <tr>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <div class="recent-avatar" style="width: 40px; height: 40px;">
+                                    ${s.firstName[0]}${s.lastName[0]}
+                                </div>
+                                <div>
+                                    <div style="font-weight: 600;">${s.firstName} ${s.lastName}</div>
+                                    <div style="font-size: 12px; color: var(--text-muted);">${s.email}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>${s.phone}</td>
+                        <td>${room?.roomNumber || 'Not Allotted'}</td>
+                        <td>${s.joiningDate}</td>
+                        <td>
+                            <span class="status-badge ${s.status}">${s.status}</span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-icon" onclick="editStudent(${s.id})">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-icon delete" onclick="deleteStudent(${s.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterStudents() {
+            const search = document.getElementById('searchStudent').value.toLowerCase();
+            const roomFilter = document.getElementById('roomFilter').value;
+            const statusFilter = document.getElementById('studentStatusFilter').value;
+            
+            const filtered = students.filter(s => {
+                const matchesSearch = s.firstName.toLowerCase().includes(search) ||
+                                    s.lastName.toLowerCase().includes(search) ||
+                                    s.email.toLowerCase().includes(search) ||
+                                    s.phone.includes(search);
+                const matchesRoom = !roomFilter || s.roomId == roomFilter;
+                const matchesStatus = !statusFilter || s.status === statusFilter;
+                
+                return matchesSearch && matchesRoom && matchesStatus;
+            });
+            
+            const tbody = document.getElementById('studentsTableBody');
+            tbody.innerHTML = filtered.map(s => {
+                const room = rooms.find(r => r.id === s.roomId);
+                return `
+                    <tr>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <div class="recent-avatar" style="width: 40px; height: 40px;">
+                                    ${s.firstName[0]}${s.lastName[0]}
+                                </div>
+                                <div>
+                                    <div style="font-weight: 600;">${s.firstName} ${s.lastName}</div>
+                                    <div style="font-size: 12px; color: var(--text-muted);">${s.email}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>${s.phone}</td>
+                        <td>${room?.roomNumber || 'Not Allotted'}</td>
+                        <td>${s.joiningDate}</td>
+                        <td>
+                            <span class="status-badge ${s.status}">${s.status}</span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-icon" onclick="editStudent(${s.id})">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-icon delete" onclick="deleteStudent(${s.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openStudentModal(id = null) {
+            document.getElementById('studentModalTitle').textContent = id ? 'Edit Student' : 'Add New Student';
+            document.getElementById('studentId').value = id || '';
+            
+            // Populate room dropdown
+            const roomSelect = document.getElementById('studentRoomId');
+            roomSelect.innerHTML = '<option value="">Select Room</option>' +
+                rooms.filter(r => r.status === 'available' || (id && r.id === students.find(s => s.id === id)?.roomId))
+                    .map(r => `<option value="${r.id}">Room ${r.roomNumber} (₹${r.monthlyRent})</option>`).join('');
+            
+            if (id) {
+                const student = students.find(s => s.id === id);
+                if (student) {
+                    document.getElementById('firstName').value = student.firstName;
+                    document.getElementById('lastName').value = student.lastName;
+                    document.getElementById('email').value = student.email;
+                    document.getElementById('phone').value = student.phone;
+                    document.getElementById('dob').value = student.dob || '';
+                    document.getElementById('gender').value = student.gender || 'male';
+                    document.getElementById('occupation').value = student.occupation || '';
+                    document.getElementById('studentRoomId').value = student.roomId || '';
+                    document.getElementById('joiningDate').value = student.joiningDate;
+                    document.getElementById('emergencyPhone').value = student.emergencyPhone || '';
+                    document.getElementById('address').value = student.address || '';
+                }
+            } else {
+                document.getElementById('studentForm').reset();
+                document.getElementById('joiningDate').value = new Date().toISOString().split('T')[0];
+            }
+            
+            document.getElementById('studentModal').classList.add('show');
+        }
+
+        function saveStudent(e) {
+            e.preventDefault();
+            
+            const studentId = document.getElementById('studentId').value;
+            const studentData = {
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                dob: document.getElementById('dob').value,
+                gender: document.getElementById('gender').value,
+                occupation: document.getElementById('occupation').value,
+                roomId: document.getElementById('studentRoomId').value ? parseInt(document.getElementById('studentRoomId').value) : null,
+                joiningDate: document.getElementById('joiningDate').value,
+                emergencyPhone: document.getElementById('emergencyPhone').value,
+                address: document.getElementById('address').value,
+                status: 'active'
+            };
+            
+            if (studentId) {
+                // Update existing
+                const index = students.findIndex(s => s.id == studentId);
+                if (index !== -1) {
+                    // Check if room changed
+                    if (students[index].roomId !== studentData.roomId) {
+                        // Free old room
+                        if (students[index].roomId) {
+                            const oldRoom = rooms.find(r => r.id === students[index].roomId);
+                            if (oldRoom) {
+                                oldRoom.status = 'available';
+                            }
+                        }
+                        // Occupy new room
+                        if (studentData.roomId) {
+                            const newRoom = rooms.find(r => r.id === studentData.roomId);
+                            if (newRoom) {
+                                newRoom.status = 'occupied';
+                            }
+                        }
+                    }
+                    students[index] = { ...students[index], ...studentData };
+                    showToast('Success', 'Student updated successfully!', 'success');
+                }
+            } else {
+                // Add new
+                studentData.id = students.length + 1;
+                students.push(studentData);
+                
+                // Occupy room
+                if (studentData.roomId) {
+                    const room = rooms.find(r => r.id === studentData.roomId);
+                    if (room) {
+                        room.status = 'occupied';
+                    }
+                }
+                
+                showToast('Success', 'Student added successfully!', 'success');
+            }
+            
+            saveAllData();
+            closeModal('student');
+            loadStudents();
+            updateStats();
+            updateCharts();
+            loadRecentStudents();
+        }
+
+        function editStudent(id) {
+            openStudentModal(id);
+        }
+
+        function deleteStudent(id) {
+            if (confirm('Are you sure you want to delete this student?')) {
+                const student = students.find(s => s.id === id);
+                
+                // Free up room
+                if (student?.roomId) {
+                    const room = rooms.find(r => r.id === student.roomId);
+                    if (room) {
+                        room.status = 'available';
+                    }
+                }
+                
+                students = students.filter(s => s.id !== id);
+                saveAllData();
+                loadStudents();
+                updateStats();
+                updateCharts();
+                loadRecentStudents();
+                showToast('Success', 'Student deleted successfully!', 'success');
+            }
+        }
+
+        // ==================== ROOM MANAGEMENT ====================
+        function loadRooms() {
+            const tbody = document.getElementById('roomsTableBody');
+            
+            tbody.innerHTML = rooms.map(r => {
+                const occupantCount = students.filter(s => s.roomId === r.id).length;
+                return `
+                    <tr>
+                        <td><strong>${r.roomNumber}</strong></td>
+                        <td>${r.type.charAt(0).toUpperCase() + r.type.slice(1)}</td>
+                        <td>${r.capacity}</td>
+                        <td>${occupantCount}/${r.capacity}</td>
+                        <td>₹${r.monthlyRent.toLocaleString()}</td>
+                        <td>
+                            <span class="status-badge ${r.status}">${r.status}</span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-icon" onclick="editRoom(${r.id})">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-icon delete" onclick="deleteRoom(${r.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterRooms() {
+            const search = document.getElementById('searchRoom').value.toLowerCase();
+            const typeFilter = document.getElementById('roomTypeFilter').value;
+            const statusFilter = document.getElementById('roomStatusFilter').value;
+            
+            const filtered = rooms.filter(r => {
+                const matchesSearch = r.roomNumber.toLowerCase().includes(search);
+                const matchesType = !typeFilter || r.type === typeFilter;
+                const matchesStatus = !statusFilter || r.status === statusFilter;
+                
+                return matchesSearch && matchesType && matchesStatus;
+            });
+            
+            const tbody = document.getElementById('roomsTableBody');
+            tbody.innerHTML = filtered.map(r => {
+                const occupantCount = students.filter(s => s.roomId === r.id).length;
+                return `
+                    <tr>
+                        <td><strong>${r.roomNumber}</strong></td>
+                        <td>${r.type.charAt(0).toUpperCase() + r.type.slice(1)}</td>
+                        <td>${r.capacity}</td>
+                        <td>${occupantCount}/${r.capacity}</td>
+                        <td>₹${r.monthlyRent.toLocaleString()}</td>
+                        <td>
+                            <span class="status-badge ${r.status}">${r.status}</span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-icon" onclick="editRoom(${r.id})">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-icon delete" onclick="deleteRoom(${r.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openRoomModal(id = null) {
+            document.getElementById('roomModalTitle').textContent = id ? 'Edit Room' : 'Add New Room';
+            document.getElementById('roomId').value = id || '';
+            
+            if (id) {
+                const room = rooms.find(r => r.id === id);
+                if (room) {
+                    document.getElementById('roomNumber').value = room.roomNumber;
+                    document.getElementById('roomType').value = room.type;
+                    document.getElementById('capacity').value = room.capacity;
+                    document.getElementById('monthlyRent').value = room.monthlyRent;
+                    document.getElementById('floor').value = room.floor || '';
+                    document.getElementById('roomStatus').value = room.status;
+                }
+            } else {
+                document.getElementById('roomForm').reset();
+                updateCapacity();
+            }
+            
+            document.getElementById('roomModal').classList.add('show');
+        }
+
+        function updateCapacity() {
+            const type = document.getElementById('roomType').value;
+            const capacities = { single: 1, double: 2, triple: 3, dormitory: 6 };
+            document.getElementById('capacity').value = capacities[type] || 1;
+        }
+
+        function saveRoom(e) {
+            e.preventDefault();
+            
+            const roomId = document.getElementById('roomId').value;
+            const roomData = {
+                roomNumber: document.getElementById('roomNumber').value,
+                type: document.getElementById('roomType').value,
+                capacity: parseInt(document.getElementById('capacity').value),
+                monthlyRent: parseInt(document.getElementById('monthlyRent').value),
+                floor: document.getElementById('floor').value ? parseInt(document.getElementById('floor').value) : null,
+                status: document.getElementById('roomStatus').value
+            };
+            
+            if (roomId) {
+                // Update existing
+                const index = rooms.findIndex(r => r.id == roomId);
+                if (index !== -1) {
+                    rooms[index] = { ...rooms[index], ...roomData };
+                    showToast('Success', 'Room updated successfully!', 'success');
+                }
+            } else {
+                // Add new
+                roomData.id = rooms.length + 1;
+                rooms.push(roomData);
+                showToast('Success', 'Room added successfully!', 'success');
+            }
+            
+            saveAllData();
+            closeModal('room');
+            loadRooms();
+            updateStats();
+            updateCharts();
+        }
+
+        function editRoom(id) {
+            openRoomModal(id);
+        }
+
+        function deleteRoom(id) {
+            const hasStudents = students.some(s => s.roomId === id);
+            if (hasStudents) {
+                showToast('Error', 'Cannot delete room with assigned students!', 'error');
+                return;
+            }
+            
+            if (confirm('Are you sure you want to delete this room?')) {
+                rooms = rooms.filter(r => r.id !== id);
+                saveAllData();
+                loadRooms();
+                updateStats();
+                updateCharts();
+                showToast('Success', 'Room deleted successfully!', 'success');
+            }
+        }
+
+        // ==================== FEE MANAGEMENT ====================
+        function loadFees() {
+            const tbody = document.getElementById('feesTableBody');
+            
+            tbody.innerHTML = fees.map(f => {
+                const student = students.find(s => s.id === f.studentId);
+                const room = rooms.find(r => r.id === f.roomId);
+                return `
+                    <tr>
+                        <td>
+                            <div style="font-weight: 600;">${student?.firstName || 'Unknown'} ${student?.lastName || ''}</div>
+                            <div style="font-size: 12px; color: var(--text-muted);">${student?.email || ''}</div>
+                        </td>
+                        <td>${room?.roomNumber || ''}</td>
+                        <td>${f.month || ''}</td>
+                        <td>₹${f.amount.toLocaleString()}</td>
+                        <td>${f.dueDate || ''}</td>
+                        <td>
+                            <span class="status-badge ${f.status}">${f.status}</span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-icon" onclick="editFee(${f.id})">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-icon delete" onclick="deleteFee(${f.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openFeeModal() {
+            // Populate student dropdown
+            const studentSelect = document.getElementById('feeStudentId');
+            studentSelect.innerHTML = '<option value="">Select Student</option>' +
+                students.map(s => {
+                    const room = rooms.find(r => r.id === s.roomId);
+                    return `<option value="${s.id}">${s.firstName} ${s.lastName} (Room ${room?.roomNumber || 'N/A'})</option>`;
+                }).join('');
+            
+            document.getElementById('feeForm').reset();
+            document.getElementById('feeId').value = '';
+            document.getElementById('dueDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('feeModal').classList.add('show');
+        }
+
+        function updateStudentRoom() {
+            const studentId = document.getElementById('feeStudentId').value;
+            const student = students.find(s => s.id == studentId);
+            if (student?.roomId) {
+                const room = rooms.find(r => r.id === student.roomId);
+                if (room) {
+                    document.getElementById('feeAmount').value = room.monthlyRent;
+                }
+            }
+        }
+
+        function saveFee(e) {
+            e.preventDefault();
+            
+            const feeData = {
+                studentId: parseInt(document.getElementById('feeStudentId').value),
+                roomId: students.find(s => s.id == document.getElementById('feeStudentId').value)?.roomId,
+                amount: parseInt(document.getElementById('feeAmount').value),
+                dueDate: document.getElementById('dueDate').value,
+                month: document.getElementById('feeMonth').value,
+                paymentDate: document.getElementById('paymentDate').value || null,
+                paymentMethod: document.getElementById('paymentMethod').value || null,
+                status: document.getElementById('feeStatus').value
+            };
+            
+            feeData.id = fees.length + 1;
+            fees.push(feeData);
+            
+            saveAllData();
+            closeModal('fee');
+            loadFees();
+            updateStats();
+            showToast('Success', 'Fee record saved successfully!', 'success');
+        }
+
+        function deleteFee(id) {
+            if (confirm('Are you sure you want to delete this fee record?')) {
+                fees = fees.filter(f => f.id !== id);
+                saveAllData();
+                loadFees();
+                updateStats();
+                showToast('Success', 'Fee record deleted successfully!', 'success');
+            }
+        }
+
+        // ==================== COMPLAINT MANAGEMENT ====================
+        function loadComplaints() {
+            const tbody = document.getElementById('complaintsTableBody');
+            
+            tbody.innerHTML = complaints.map(c => {
+                const student = students.find(s => s.id === c.studentId);
+                return `
+                    <tr>
+                        <td>
+                            <div style="font-weight: 600;">${student?.firstName || 'Unknown'} ${student?.lastName || ''}</div>
+                            <div style="font-size: 12px; color: var(--text-muted);">${student?.email || ''}</div>
+                        </td>
+                        <td>${c.title}</td>
+                        <td>${c.category}</td>
+                        <td>
+                            <span class="status-badge" style="background: ${getPriorityColor(c.priority)}20; color: ${getPriorityColor(c.priority)}">
+                                ${c.priority}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="status-badge ${c.status === 'resolved' ? 'paid' : c.status === 'in_progress' ? 'pending' : 'overdue'}">
+                                ${c.status}
+                            </span>
+                        </td>
+                        <td>${c.date || ''}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-icon" onclick="updateComplaintStatus(${c.id})">
+                                    <i class="fas fa-check-circle"></i>
+                                </button>
+                                <button class="btn-icon delete" onclick="deleteComplaint(${c.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openComplaintModal() {
+            // Populate student dropdown
+            const studentSelect = document.getElementById('complaintStudentId');
+            studentSelect.innerHTML = '<option value="">Select Student</option>' +
+                students.map(s => `<option value="${s.id}">${s.firstName} ${s.lastName}</option>`).join('');
+            
+            document.getElementById('complaintForm').reset();
+            document.getElementById('complaintId').value = '';
+            document.getElementById('complaintModal').classList.add('show');
+        }
+
+        function saveComplaint(e) {
+            e.preventDefault();
+            
+            const complaintData = {
+                studentId: parseInt(document.getElementById('complaintStudentId').value),
+                title: document.getElementById('complaintTitle').value,
+                description: document.getElementById('complaintDescription').value,
+                category: document.getElementById('complaintCategory').value,
+                priority: document.getElementById('complaintPriority').value,
+                status: 'pending',
+                date: new Date().toISOString().split('T')[0]
+            };
+            
+            complaintData.id = complaints.length + 1;
+            complaints.push(complaintData);
+            
+            saveAllData();
+            closeModal('complaint');
+            loadComplaints();
+            updateStats();
+            loadRecentComplaints();
+            showToast('Success', 'Complaint registered successfully!', 'success');
+        }
+
+        function updateComplaintStatus(id) {
+            const complaint = complaints.find(c => c.id === id);
+            if (complaint) {
+                const statuses = ['pending', 'in_progress', 'resolved'];
+                const currentIndex = statuses.indexOf(complaint.status);
+                complaint.status = statuses[(currentIndex + 1) % statuses.length];
+                
+                saveAllData();
+                loadComplaints();
+                updateStats();
+                showToast('Success', 'Complaint status updated!', 'success');
+            }
+        }
+
+        function deleteComplaint(id) {
+            if (confirm('Are you sure you want to delete this complaint?')) {
+                complaints = complaints.filter(c => c.id !== id);
+                saveAllData();
+                loadComplaints();
+                updateStats();
+                showToast('Success', 'Complaint deleted successfully!', 'success');
+            }
+        }
+
+        // ==================== UTILITY FUNCTIONS ====================
+        function closeModal(type) {
+            document.getElementById(type + 'Modal').classList.remove('show');
+        }
+
+        function updateFeeChart() {
+            // Update chart data based on filter
+            updateCharts();
+        }
+    </script>
+</body>
+</html>
